@@ -231,18 +231,21 @@ $('#trimEnd').addEventListener('input', event => {
   updateProcessButton();
 });
 
-for (const boundary of ['Start', 'End']) {
-  for (const unit of ['Minutes', 'Seconds']) {
-    const input = $(`#trim${boundary}${unit}`);
-    input.addEventListener('change', () => setTrimFromTimeFields(boundary.toLowerCase()));
-    input.addEventListener('keydown', event => {
-      if (event.key === 'Enter') input.blur();
-    });
+for (const group of ['trim', 'quick']) {
+  for (const boundary of ['Start', 'End']) {
+    const prefix = group + boundary;
+    for (const unit of ['Minutes', 'Seconds']) {
+      const input = $('#' + prefix + unit);
+      input.addEventListener('focus', () => sourceVideo.pause());
+      input.addEventListener('change', () => setTrimFromTimeFields(boundary, prefix));
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') input.blur();
+      });
+    }
   }
 }
 
-function setTrimFromTimeFields(boundary) {
-  const prefix = boundary === 'start' ? 'trimStart' : 'trimEnd';
+function setTrimFromTimeFields(boundary, prefix) {
   const minutesInput = $(`#${prefix}Minutes`);
   const secondsInput = $(`#${prefix}Seconds`);
   const minutes = Number.isFinite(minutesInput.valueAsNumber) ? Math.max(0, minutesInput.valueAsNumber) : 0;
@@ -251,7 +254,7 @@ function setTrimFromTimeFields(boundary) {
   const duration = Number.isFinite(sourceVideo.duration) ? sourceVideo.duration : 0;
   if (!duration) return;
 
-  if (boundary === 'start') {
+  if (boundary === 'Start') {
     state.trimStart = Math.max(0, Math.min(requested, duration, state.trimEnd - .1));
     sourceVideo.currentTime = state.trimStart;
   } else {
@@ -271,7 +274,7 @@ function resetTrim() {
   state.trimStart = 0;
   state.trimEnd = duration;
   for (const input of [$('#trimStart'), $('#trimEnd')]) input.max = duration;
-  for (const input of [$('#trimStartMinutes'), $('#trimEndMinutes')]) input.max = Math.ceil(duration / 60);
+  for (const input of [$('#trimStartMinutes'), $('#trimEndMinutes'), $('#quickStartMinutes'), $('#quickEndMinutes')]) input.max = Math.ceil(duration / 60);
   updateTrimUi();
 }
 
@@ -281,10 +284,8 @@ function updateTrimUi() {
   const endPercent = duration ? state.trimEnd / duration * 100 : 100;
   $('#trimSelected').style.left = `${startPercent}%`;
   $('#trimSelected').style.right = `${Math.max(0, 100 - endPercent)}%`;
-  for (const boundary of ['Start', 'End']) {
-    const time = formatPreciseTime(state['trim' + boundary]);
-    $('#mark' + boundary).textContent = t('mark' + boundary) + ' · ' + time;
-  }
+  updateTimeFields('quickStart', state.trimStart);
+  updateTimeFields('quickEnd', state.trimEnd);
   $('#trimStart').value = state.trimStart;
   $('#trimEnd').value = state.trimEnd;
   $('#trimStartValue').textContent = formatPreciseTime(state.trimStart);

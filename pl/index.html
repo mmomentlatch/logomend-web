@@ -108,10 +108,16 @@
             <span id="duration">0:00</span>
             <button id="muteButton" class="icon-button" type="button" aria-label="Wycisz">◖))</button>
           </div>
-          <div class="segmented marks">
-            <button type="button" id="markStart" data-i18n="markStart">Początek tutaj</button>
-            <button type="button" id="markEnd" data-i18n="markEnd">Koniec tutaj</button>
-          </div>
+            <div class="time-entry-grid marks">
+              <div class="time-entry">
+                <button type="button" id="markStart" data-i18n="markStart">Początek tutaj</button>
+                <div><label><input id="quickStartMinutes" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="Minuty początku"><span data-i18n="trim.minutesShort">min</span></label><i>:</i><label><input id="quickStartSeconds" type="number" min="0" step="0.1" value="0.0" inputmode="decimal" aria-label="Sekundy początku"><span data-i18n="trim.secondsShort">s</span></label></div>
+              </div>
+              <div class="time-entry">
+                <button type="button" id="markEnd" data-i18n="markEnd">Koniec tutaj</button>
+                <div><label><input id="quickEndMinutes" type="number" min="0" step="1" value="0" inputmode="numeric" aria-label="Minuty końca"><span data-i18n="trim.minutesShort">min</span></label><i>:</i><label><input id="quickEndSeconds" type="number" min="0" step="0.1" value="0.0" inputmode="decimal" aria-label="Sekundy końca"><span data-i18n="trim.secondsShort">s</span></label></div>
+              </div>
+            </div>
           <div class="file-summary"><span id="fileName"></span><span id="fileMeta"></span><button id="replaceVideo" type="button" data-i18n="file.replace">Zmień</button></div>
         </div>
 
