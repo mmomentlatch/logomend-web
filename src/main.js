@@ -61,25 +61,30 @@ const state = {
 };
 
 function setLanguage(nextLanguage) {
+  if (nextLanguage !== language && state.videoFile && !confirm(t('switchLang'))) {
+    $('#languageSelect').value = language;
+    return;
+  }
   const base = siteBaseUrl();
-  const paths = { uk: '', en: 'en/', pl: 'pl/', de: 'de/' };
+  const paths = { uk: '', en: 'en/', pl: 'pl/', ru: 'ru/' };
   if (nextLanguage !== language) window.location.href = new URL(paths[nextLanguage] || '', base).href;
 }
 
 function siteBaseUrl() {
   const current = new URL('.', window.location.href);
-  if (/\/(en|pl|de)\/$/.test(current.pathname)) return new URL('../', current);
+  if (/\/(en|pl|ru)\/$/.test(current.pathname)) return new URL('../', current);
   return current;
 }
-
-document.querySelectorAll('a[href="./downloads/"], a[href="./privacy/"], a[href="./terms/"]').forEach(link => {
-  const folder = link.getAttribute('href').replace(/^\.\//, '');
-  link.href = new URL(folder, siteBaseUrl()).href;
-});
 
 $('#languageSelect').value = language;
 $('#languageSelect').addEventListener('change', event => setLanguage(event.target.value));
 
+$('.hero-actions a').addEventListener('click', event => {
+  if (!uploadView.classList.contains('hidden')) {
+    event.preventDefault();
+    videoInput.click();
+  }
+});
 uploadDrop.addEventListener('click', () => videoInput.click());
 $('#replaceVideo').addEventListener('click', () => videoInput.click());
 $('#newVideo').addEventListener('click', resetAll);
@@ -104,6 +109,8 @@ function validVideo(file) {
 }
 
 async function loadVideo(file) {
+  if (!file) return;
+  videoInput.value = "";
   if (!validVideo(file)) return showError(t('runtime.invalidVideo'), true);
   if (file.size > 1.5 * 1024 ** 3) return showError(t('runtime.tooLarge'), true);
   if (file.size > 300 * 1024 ** 2 && !window.confirm(t('runtime.largeWarning'))) return;
@@ -114,6 +121,8 @@ async function loadVideo(file) {
   clearCover();
   state.videoFile = file;
   state.videoUrl = URL.createObjectURL(file);
+  state.trimStart = state.trimEnd = 0;
+  $('#processButton').disabled = true;
   sourceVideo.src = state.videoUrl;
   sourceVideo.load();
   $('#fileName').textContent = file.name;
@@ -122,6 +131,7 @@ async function loadVideo(file) {
   errorView.classList.add('hidden');
   resultView.classList.add('hidden');
   editView.classList.remove('hidden');
+  editView.scrollIntoView({ block: 'start' });
 }
 
 sourceVideo.addEventListener('loadedmetadata', () => {
@@ -130,6 +140,7 @@ sourceVideo.addEventListener('loadedmetadata', () => {
   $('#duration').textContent = formatTime(sourceVideo.duration);
   $('#fileMeta').textContent = `${formatBytes(state.videoFile.size)} · ${sourceVideo.videoWidth}×${sourceVideo.videoHeight} · ${formatTime(sourceVideo.duration)}`;
   requestAnimationFrame(syncStageLayers);
+  if (navigator.connection?.saveData || matchMedia('(pointer: coarse)').matches) return;
   const warmEngine = () => ensureEngine().catch(() => {});
   if ('requestIdleCallback' in window) window.requestIdleCallback(warmEngine, { timeout: 2000 });
   else setTimeout(warmEngine, 500);
@@ -169,7 +180,7 @@ function formatTime(seconds) {
 
 function formatPreciseTime(seconds) {
   if (!Number.isFinite(seconds)) return '0:00.0';
-  const value = Math.max(0, seconds);
+  const value = Math.round(Math.max(0, seconds) * 10) / 10;
   return `${Math.floor(value / 60)}:${(value % 60).toFixed(1).padStart(4, '0')}`;
 }
 
@@ -189,8 +200,19 @@ sourceVideo.addEventListener('timeupdate', () => {
 seekBar.addEventListener('input', () => { sourceVideo.currentTime = Number(seekBar.value); });
 $('#muteButton').addEventListener('click', () => {
   sourceVideo.muted = !sourceVideo.muted;
+  $('#muteButton').ariaLabel = t(sourceVideo.muted ? 'unmute' : 'mute');
   $('#muteButton').textContent = sourceVideo.muted ? '×))' : '◖))';
 });
+
+for (const boundary of ['Start', 'End']) {
+  $('#mark' + boundary).addEventListener('click', () => {
+    if (!Number.isFinite(sourceVideo.duration)) return;
+    sourceVideo.pause();
+    const input = $('#trim' + boundary);
+    input.value = sourceVideo.currentTime;
+    input.dispatchEvent(new Event('input'));
+  });
+}
 
 $('#trimStart').addEventListener('input', event => {
   const maximumStart = Math.max(0, state.trimEnd - .1);
@@ -257,6 +279,10 @@ function updateTrimUi() {
   const endPercent = duration ? state.trimEnd / duration * 100 : 100;
   $('#trimSelected').style.left = `${startPercent}%`;
   $('#trimSelected').style.right = `${Math.max(0, 100 - endPercent)}%`;
+  for (const boundary of ['Start', 'End']) {
+    const time = formatPreciseTime(state['trim' + boundary]);
+    $('#mark' + boundary).textContent = t('mark' + boundary) + ' · ' + time;
+  }
   $('#trimStart').value = state.trimStart;
   $('#trimEnd').value = state.trimEnd;
   $('#trimStartValue').textContent = formatPreciseTime(state.trimStart);
@@ -282,6 +308,7 @@ function trimChanged() {
 $$('.operation-tabs button').forEach(button => button.addEventListener('click', () => selectOperation(button.dataset.operation)));
 function selectOperation(operation) {
   state.operation = operation;
+  drawMaskPreview();
   $$('.operation-tabs button').forEach(button => button.classList.toggle('active', button.dataset.operation === operation));
   $('#removePanel').classList.toggle('hidden', operation !== 'remove');
   $('#addPanel').classList.toggle('hidden', operation !== 'add');
@@ -302,6 +329,7 @@ function selectOperation(operation) {
 $$('#selectionTools button').forEach(button => button.addEventListener('click', () => selectTool(button.dataset.tool)));
 function selectTool(tool) {
   state.tool = tool;
+  drawMaskPreview();
   $$('#selectionTools button').forEach(button => button.classList.toggle('active', button.dataset.tool === tool));
   $('#brushSizeRow').classList.toggle('hidden', tool !== 'brush');
   rectSelection.classList.toggle('hidden', tool !== 'rectangle' || !state.rect);
@@ -349,18 +377,21 @@ $('#clearMask').addEventListener('click', clearSelection);
 
 function pointOnVideo(event) {
   const rect = maskCanvas.getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return null;
+  if (!maskCanvas.hasPointerCapture(event.pointerId) && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) return null;
   return {
     x: Math.max(0, Math.min(maskCanvas.width, (event.clientX - rect.left) * maskCanvas.width / rect.width)),
     y: Math.max(0, Math.min(maskCanvas.height, (event.clientY - rect.top) * maskCanvas.height / rect.height))
   };
 }
 
+let drawingPointer = null;
 maskCanvas.addEventListener('pointerdown', event => {
+  if (drawingPointer !== null || event.button !== 0) return;
   if (state.operation !== 'remove') return;
   const point = pointOnVideo(event);
   if (!point) return;
   sourceVideo.pause();
+  drawingPointer = event.pointerId;
   maskCanvas.setPointerCapture(event.pointerId);
   if (state.tool === 'brush') {
     state.activeStroke = { size: Number($('#brushSize').value), points: [point] };
@@ -373,6 +404,7 @@ maskCanvas.addEventListener('pointerdown', event => {
 });
 
 maskCanvas.addEventListener('pointermove', event => {
+  if (event.pointerId !== drawingPointer) return;
   const point = pointOnVideo(event);
   if (!point) return;
   if (state.activeStroke) {
@@ -392,7 +424,9 @@ maskCanvas.addEventListener('pointermove', event => {
   }
 });
 
-function endDrawing() {
+function endDrawing(event) {
+  if (event.pointerId !== drawingPointer) return;
+  drawingPointer = null;
   if (!state.activeStroke && !state.drawStart) return;
   state.activeStroke = null;
   state.drawStart = null;
@@ -403,9 +437,11 @@ function endDrawing() {
 }
 maskCanvas.addEventListener('pointerup', endDrawing);
 maskCanvas.addEventListener('pointercancel', endDrawing);
+maskCanvas.addEventListener('lostpointercapture', endDrawing);
 
 function drawMaskPreview() {
   maskContext.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+  if (state.operation !== 'remove' || state.tool !== 'brush') return;
   maskContext.lineCap = 'round';
   maskContext.lineJoin = 'round';
   maskContext.strokeStyle = 'rgba(201,247,98,.68)';
@@ -648,7 +684,9 @@ function updateProcessButton() {
     : state.operation === 'cover'
       ? state.coverFile
       : (state.tool === 'rectangle' ? state.rect?.width >= 4 && state.rect?.height >= 4 : state.strokes.length > 0);
-  const ready = state.videoFile && (actionReady || trimChanged());
+  const ready = state.videoFile && sourceVideo.readyState >= 1 && (actionReady || trimChanged());
+  const label = $('#processButton [data-i18n]');
+  label.textContent = !actionReady && trimChanged() ? t('trimOnly') : t('process.start');
   $('#processButton').disabled = !ready;
 }
 
@@ -656,7 +694,7 @@ $('#processButton').addEventListener('click', processVideo);
 $('#cancelButton').addEventListener('click', cancelProcessing);
 $('#editAgain').addEventListener('click', () => showOnly(editView));
 $('#continueEditing').addEventListener('click', continueWithResult);
-$('#errorBack').addEventListener('click', () => state.videoFile ? showOnly(editView) : showOnly(uploadView));
+$('#errorBack').addEventListener('click', () => sourceVideo.error ? resetAll() : showOnly(state.videoFile ? editView : uploadView));
 
 async function ensureEngine() {
   if (state.engineLoaded && state.ffmpeg) return state.ffmpeg;
@@ -1262,6 +1300,7 @@ function cancelProcessing() {
 
 function showOnly(element) {
   for (const view of [uploadView, editView, progressView, resultView, errorView]) view.classList.toggle('hidden', view !== element);
+  element.scrollIntoView({ block: 'start' });
   if (element === editView) requestAnimationFrame(syncStageLayers);
 }
 
