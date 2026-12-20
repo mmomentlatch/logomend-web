@@ -228,9 +228,15 @@
         <video id="resultVideo" controls playsinline></video>
         <div class="next-step-card"><span>02</span><div><strong data-i18n="result.nextTitle">Продолжить редактирование?</strong><small data-i18n="result.nextText">Добавьте логотип, заставку или обрежьте полученное видео.</small></div><button id="continueEditing" class="secondary-button" type="button" data-i18n="result.continue">Продолжить</button></div>
         <div class="result-actions"><a id="downloadButton" class="primary-button" download="logomend-result.mp4" data-i18n="result.download">Скачать MP4</a><button id="editAgain" class="secondary-button" type="button" data-i18n="result.back">Изменить этот шаг</button><button id="newVideo" class="text-button" type="button" data-i18n="result.new">Другое видео</button></div>
+        <a href="#support" id="supportShortcut" hidden></a>
       </div>
 
       <div id="errorView" class="error-view hidden" role="alert"><b data-i18n="error.title">Не удалось обработать видео</b><p id="errorText"></p><button id="errorBack" class="secondary-button" type="button" data-i18n="error.back">Назад</button></div>
+    </section>
+
+    <section id="support" aria-labelledby="supportTitle">
+      <div><h2 id="supportTitle"></h2><p></p></div>
+      <div class="support-list"></div>
     </section>
 
     <section class="ad-shell ad-wide ad-bottom" data-ad-position="bottom" aria-label="Реклама">

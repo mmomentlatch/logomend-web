@@ -1,4 +1,5 @@
 import './styles.css';
+import { initializeDonations } from './donations.js';
 import { FFmpeg, FFFSType } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
 import { applyTranslations, createTranslator, languageFromPage } from './i18n.js';
@@ -10,6 +11,7 @@ const $$ = selector => [...document.querySelectorAll(selector)];
 let language = languageFromPage();
 let t = applyTranslations(language);
 initializeAds();
+initializeDonations(language, siteBaseUrl());
 
 const videoInput = $('#videoInput');
 const uploadDrop = $('#uploadDrop');
