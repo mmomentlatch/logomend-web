@@ -1,4 +1,5 @@
 const uk = {
+  "header.donate": "Підтримати",
   "process.start": "Обробити відео",
   "engine.waiting": "Рушій готовий до запуску",
   "engine.note": "FFmpeg завантажиться лише перед обробкою",
@@ -71,6 +72,7 @@ const uk = {
 };
 
 const en = {
+  "header.donate": "Donate",
   "nav.editor": "Editor",
   "nav.how": "How it works",
   "nav.faq": "FAQ",
@@ -248,6 +250,7 @@ const en = {
 };
 
 const pl = {
+  "header.donate": "Wesprzyj",
   "nav.editor": "Edytor",
   "nav.how": "Jak to działa",
   "nav.faq": "Pytania",
@@ -425,6 +428,7 @@ const pl = {
 };
 
 const ru = {
+  "header.donate": "Поддержать",
   "nav.editor": "Редактор",
   "nav.how": "Как это работает",
   "nav.faq": "Вопросы",
@@ -602,6 +606,7 @@ const ru = {
 };
 
 const de = {
+  "header.donate": "Spenden",
   "nav.editor": "Editor",
   "nav.how": "So funktioniert es",
   "nav.faq": "Fragen",
