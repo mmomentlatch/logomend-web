@@ -265,11 +265,11 @@ input[type='range'] { accent-color: var(--forest-2); }
 .time-entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 15px; }
 .time-entry { min-width: 0; padding: 10px; border: 1px solid #dce4dd; border-radius: 11px; background: #fafcfa; }
 .time-entry > strong { display: block; margin-bottom: 8px; color: #53625a; font-size: 9px; }
-.time-entry > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 5px; }
-.time-entry label { min-width: 0; display: grid; gap: 3px; color: var(--muted); font-size: 8px; }
+.time-entry > div { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 3px 5px; }
+.time-entry label { min-width: 0; display: grid; grid-row: 1 / 3; grid-template-rows: subgrid; row-gap: 3px; color: var(--muted); font-size: 8px; }
 .time-entry input { min-width: 0; width: 100%; padding: 8px 5px; border: 1px solid #cad6cd; border-radius: 8px; background: white; color: var(--ink); font: 700 12px/1 'Manrope'; text-align: center; font-variant-numeric: tabular-nums; }
 .time-entry input:focus { outline: 2px solid rgba(57,125,83,.2); border-color: var(--forest-2); }
-.time-entry i { align-self: center; margin-top: 1px; color: var(--forest-2); font-style: normal; font-weight: 800; }
+.time-entry i { grid-area: 1 / 2; place-self: center; line-height: 1; color: var(--forest-2); font-style: normal; font-weight: 800; }
 .trim-summary { display: flex; align-items: center; gap: 7px; margin-top: 12px; padding: 9px 10px; border-radius: 10px; background: #f3f6f2; color: var(--muted); font-size: 9px; }
 .trim-summary b { color: var(--forest); font-variant-numeric: tabular-nums; }
 .trim-summary button { margin-left: auto; padding: 3px 0; border: 0; background: transparent; color: var(--forest-2); font-size: 9px; font-weight: 800; cursor: pointer; }
@@ -434,9 +434,8 @@ input[type=range] { min-width:0; width:100%; height:36px; margin:0 }
 .marks .time-entry { padding:6px; text-align:center }
 .marks button { width:100%; min-height:34px; padding:4px; margin-bottom:6px; border:1px solid #c7d9ca; background:#e9f4e6; color:var(--forest); border-radius:8px; cursor:pointer; font-size:12px; font-weight:700 }
 .marks button:hover { background:var(--lime) }
-.marks .time-entry > div { gap:2px; align-items:center }
-.marks input { appearance:textfield; padding-inline:1px }
-.marks input::-webkit-inner-spin-button { appearance:none }
+.marks .time-entry > div { column-gap:3px }
+.time-entry input::-webkit-inner-spin-button { opacity:1; cursor:pointer }
 @media (pointer:coarse) {
   .time-entry input, .control-panel select { font-size:16px; min-height:36px }
   .marks button, .segmented button, .inline-actions button { min-height:38px }
@@ -476,3 +475,5 @@ input[type=range] { min-width:0; width:100%; height:36px; margin:0 }
 .support-list span { user-select:all; font:15px/1.5 monospace }
 .support-list :is(button,a) { align-self:end; border-radius:10px; border:0; background:var(--lime); color:var(--forest); font-size:15px; font-weight:700; cursor:pointer; padding:8px; text-align:center; min-height:36px }
 #supportShortcut:not([hidden]) { display:block; color:var(--forest-2); padding:14px; text-align:center; font-weight:700 }
+
+.marks input { padding-inline:1px }
