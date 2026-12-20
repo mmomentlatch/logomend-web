@@ -1,6 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const content = {
+  de: {
+    privacy: ['Datenschutz', 'LogoMend Web verarbeitet Videos und Bilder mit WebAssembly im Speicher Ihres Browsers. Mediendateien werden nicht an einen LogoMend-Server gesendet.', 'Speichern Sie das Ergebnis, bevor Sie den Tab schließen. Beim Schließen gehen die Sitzungsdaten verloren.', 'Wenn Werbung oder Analysedienste aktiviert sind, können die Anbieter Cookies und technische Daten gemäß ihren eigenen Richtlinien verwenden.'],
+    terms: ['Nutzungsbedingungen', 'Bearbeiten Sie nur eigene Videos oder Material, das Sie bearbeiten dürfen. Entfernen Sie keine fremden Urheberhinweise, umgehen Sie keine Schutzmaßnahmen und beachten Sie Urheberrechte, Markenrechte und Plattformregeln.', 'Der Dienst wird ohne Gewähr angeboten. Das Ergebnis hängt vom Format, vom Hintergrund, von Bewegungen und vom Gerät ab. Eine perfekte Wiederherstellung ist nicht garantiert.', 'Bewahren Sie das Original auf. LogoMend erstellt eine Kopie, aber bei Speichermangel kann die Verarbeitung abbrechen.'],
+    downloads: ['LogoMend Local für Windows', 'Das Installationsprogramm und die portable Version sind derzeit nicht verfügbar. Sie können den Webeditor ohne Installation verwenden.']
+  },
   uk: {
     privacy: ['Приватність', 'LogoMend Web обробляє відео й зображення в пам’яті браузера на вашому пристрої за допомогою WebAssembly. Сервіс не надсилає медіафайли на сервер LogoMend.', 'Збережіть готове відео перед закриттям вкладки. Після її закриття робочі дані редактора втрачаються.', 'Якщо ввімкнено рекламу або аналітику, їхні постачальники можуть використовувати файли cookie та технічні дані відповідно до власних політик.'],
     downloads: ['LogoMend Local для Windows', 'Інсталятор і портативна версія поки недоступні. Ви можете редагувати відео у вебверсії без встановлення.']

@@ -5,12 +5,14 @@ import { dictionaries } from '../src/i18n.js';
 const source = readFileSync('index.html', 'utf8');
 const root = 'https://mmomentlatch.github.io/logomend-web/';
 const pages = {
+  de: ['Logo oder Wasserzeichen aus Video entfernen', 'Entfernen Sie Wasserzeichen mit Pinsel oder Rahmen, fügen Sie Ihr Logo ein und kürzen Sie Videos kostenlos im Browser. MP4, MOV, WebM und Intro- oder Outro-Bilder.'],
   uk: ['Видалити логотип або водяний знак з відео онлайн', 'Безкоштовно видаляйте водяні знаки з відео, додавайте власний логотип, обрізайте відео за часом та вставляйте заставки. MP4, MOV і WebM у браузері.'],
   en: ['Remove a Logo or Watermark from Video Online', 'Remove video watermarks with a brush or rectangle, add your logo, trim by time and insert intro or outro images for free. Edit MP4, MOV and WebM in your browser.'],
   pl: ['Usuń logo lub znak wodny z filmu online', 'Usuń znak wodny pędzlem lub ramką, dodaj własne logo, przytnij film i wstaw planszę. Bezpłatna edycja MP4, MOV i WebM w przeglądarce.'],
   ru: ['Удалить логотип или водяной знак с видео онлайн', 'Бесплатно удаляйте водяные знаки с видео кистью или рамкой, добавляйте логотип, обрезайте видео по времени и вставляйте заставки. MP4, MOV и WebM в браузере.']
 };
 const labels = {
+  de: ['Hauptnavigation','Sprache','Werbung','Abspielen','Videoposition','Stummschalten','Startzeit in Minuten','Startzeit in Sekunden','Endzeit in Minuten','Endzeit in Sekunden','Bildvorschau'],
   en: ['Main navigation','Language','Advertisement','Play','Video position','Mute','Start minutes','Start seconds','End minutes','End seconds','Image preview'],
   pl: ['Nawigacja główna','Język','Reklama','Odtwórz','Pozycja filmu','Wycisz','Minuty początku','Sekundy początku','Minuty końca','Sekundy końca','Podgląd planszy'],
   ru: ['Основное меню','Язык','Реклама','Воспроизвести','Позиция видео','Выключить звук','Минуты начала','Секунды начала','Минуты конца','Секунды конца','Предпросмотр заставки']

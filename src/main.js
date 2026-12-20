@@ -66,13 +66,13 @@ function setLanguage(nextLanguage) {
     return;
   }
   const base = siteBaseUrl();
-  const paths = { uk: '', en: 'en/', pl: 'pl/', ru: 'ru/' };
+  const paths = { uk: '', en: 'en/', pl: 'pl/', ru: 'ru/', de: 'de/' };
   if (nextLanguage !== language) window.location.href = new URL(paths[nextLanguage] || '', base).href;
 }
 
 function siteBaseUrl() {
   const current = new URL('.', window.location.href);
-  if (/\/(en|pl|ru)\/$/.test(current.pathname)) return new URL('../', current);
+  if (/\/(en|pl|ru|de)\/$/.test(current.pathname)) return new URL('../', current);
   return current;
 }
 

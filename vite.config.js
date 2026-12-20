@@ -26,7 +26,7 @@ export default defineConfig({
         uk: resolve('index.html'),
         en: resolve('en/index.html'),
         pl: resolve('pl/index.html'),
-        legacy: resolve('de/index.html'),
+        de: resolve('de/index.html'),
         ru: resolve('ru/index.html'),
       },
     },
